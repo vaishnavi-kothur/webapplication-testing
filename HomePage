@@ -1,0 +1,531 @@
+package dataDrivenWithTestNGPagewise;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.time.Duration;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.Select;
+
+
+
+import java.io.File;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+import java.time.Duration;
+import java.time.Instant;
+
+import helper.Utility;
+
+public class HomePage
+{
+    public static WebDriver driver;
+    WebDriver wait;
+    
+    
+    @BeforeClass
+    public WebDriver setupDriver() throws WebDriverException, IOException,org.openqa.selenium.WebDriverException, InterruptedException
+    {
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--disable-notifications"); // Disable notifications
+        //options.addArguments("--start-maximized");
+        driver = new ChromeDriver(options);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(800));
+        
+        Instant start = Instant.now();
+        
+        driver.get("https://staragile.com/");
+        Thread.sleep(500);
+        
+        WebElement frame = driver.findElement(By.xpath("//iframe[@id='siqiframe']"));
+        driver.switchTo().frame(frame);
+        
+        WebElement close = driver.findElement(By.xpath("//div[@id='min_window']"));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", close);
+        driver.switchTo().defaultContent();
+        Utility.Screenshot(driver);
+        
+        
+        Instant end = Instant.now();
+        Duration timeElapsed = Duration.between(start, end);
+
+        System.out.println("Execution time: " + timeElapsed.toMillis() + " milliseconds");
+        
+		return driver;
+
+        
+    }
+
+    @Test(priority=1)
+    public void headerBanner_HomePage() throws InterruptedException, WebDriverException, IOException, org.openqa.selenium.WebDriverException
+    {
+    	Instant start = Instant.now();
+    	
+    	WebElement header = driver.findElement(By.xpath("//div[@data-modal='sa-form-modal']"));
+    	((JavascriptExecutor) driver).executeScript("arguments[0].click();", header);  
+        
+         // Read data from the Excel sheet
+         FileInputStream file = new FileInputStream(new File("C:\\Users\\dell\\Desktop\\Home.xlsx"));
+        
+         try (Workbook workbook = new XSSFWorkbook(file))
+         {
+			Sheet sheet = workbook.getSheetAt(0);
+
+			 // Loop through each row of data
+			 for (int i = 1; i <= sheet.getLastRowNum(); i++) 
+			 {
+			     Row row = sheet.getRow(i);
+
+			     Cell nameCell = row.getCell(0);
+			     Cell emailCell = row.getCell(1);
+			     Cell phoneCell = row.getCell(2);
+			     Cell courseCell=row.getCell(3);
+			     Cell purposeCell=row.getCell(4);
+
+			     String name = nameCell.getStringCellValue();
+			     String email = emailCell.getStringCellValue();
+			     DataFormatter dataFormatter = new DataFormatter();
+			     String phone = dataFormatter.formatCellValue(phoneCell);
+			     String course = courseCell.getStringCellValue();
+			     String purpose = purposeCell.getStringCellValue();
+
+			     
+			     // Fill in the form in the modal dialog
+			     WebElement nameInput = driver.findElement(By.xpath("(//input[@name='name'])[2]"));
+			     WebElement emailInput = driver.findElement(By.xpath("(//input[@name='email'])[2]"));
+			     Thread.sleep(500);
+			     WebElement phoneInput = driver.findElement(By.xpath("(//input[@name='phone_number'])[2]"));
+			     WebElement courseDropdown = driver.findElement(By.xpath("(//select[@name='course_name'])[2]"));
+			     WebElement purposeDropdown = driver.findElement(By.xpath("(//select[@name='purpose'])[2]"));
+			     
+
+			     nameInput.clear();
+			     emailInput.clear();
+			     phoneInput.clear();
+			     
+			     Utility.Screenshot(driver);
+			     
+			     nameInput.sendKeys(name);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     emailInput.sendKeys(email);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     phoneInput.sendKeys(phone);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     Select courseSelect = new Select(courseDropdown);
+			     courseSelect.selectByVisibleText(course);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     Select purposeSelect = new Select(purposeDropdown);
+			     purposeSelect.selectByVisibleText(purpose);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     
+			     // Optionally, submit the form
+			     WebElement submit = driver.findElement(By.xpath("(//button[@type='submit'][normalize-space()='Submit'])[2]"));
+			     ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submit);
+			     Utility.Screenshot(driver);
+			     // Wait for the modal to close before proceeding to the next iteration
+			     Thread.sleep(2000);
+			    // return driver;
+			     
+			    driver.findElement(By.xpath("(//button[@data-dismiss-modal='sa-success-modal'])[1]")).click();
+			    
+			    Instant end = Instant.now();
+			    Duration timeElapsed = Duration.between(start, end);
+
+			    System.out.println("Execution time: " + timeElapsed.toMillis() + " milliseconds");
+			    
+			 }
+		}
+    }
+    
+    
+    	
+    		
+    		@Test(priority=2)
+    	    public void talkToUs_HomePage() throws InterruptedException, IOException,org.openqa.selenium.WebDriverException 
+    	    {
+    	       
+    	        WebElement talktous = driver.findElement(By.xpath("(//button[normalize-space()='Talk to Us'])[1]"));
+    	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", talktous);          
+    	        Utility.Screenshot(driver);
+
+    	       
+    	        FileInputStream file = new FileInputStream(new File("C:\\Users\\dell\\Desktop\\Home.xlsx"));
+    	         try (Workbook workbook = new XSSFWorkbook(file))
+    	         {
+    				Sheet sheet = workbook.getSheetAt(0);
+
+    				 // Loop through each row of data
+    				 for (int i = 1; i <= sheet.getLastRowNum(); i++) 
+    				 {
+    				     Row row = sheet.getRow(i);
+
+    				     Cell nameCell = row.getCell(0);
+    				     Cell emailCell = row.getCell(1);
+    				     Cell phoneCell = row.getCell(2);
+    				     Cell courseCell=row.getCell(3);
+    				     Cell purposeCell=row.getCell(4);
+
+    				     String name = nameCell.getStringCellValue();
+    				     String email = emailCell.getStringCellValue();
+    				     DataFormatter dataFormatter = new DataFormatter();
+    				     String phone = dataFormatter.formatCellValue(phoneCell);
+    				     String course = courseCell.getStringCellValue();
+    				     String purpose = purposeCell.getStringCellValue();
+
+    				     
+    				     // Fill in the form in the modal dialog
+    				     WebElement nameInput = driver.findElement(By.xpath("(//input[@name='name'])[2]"));
+    				     WebElement emailInput = driver.findElement(By.xpath("(//input[@name='email'])[2]"));
+    				     Thread.sleep(500);
+    				     WebElement phoneInput = driver.findElement(By.xpath("(//input[@name='phone_number'])[2]"));
+    				     WebElement courseDropdown = driver.findElement(By.xpath("(//select[@name='course_name'])[2]"));
+    				     WebElement purposeDropdown = driver.findElement(By.xpath("(//select[@name='purpose'])[2]"));
+    				     
+
+    				     nameInput.clear();
+    				     emailInput.clear();
+    				     phoneInput.clear();
+    				     
+    				     Utility.Screenshot(driver);
+    				     
+    				     nameInput.sendKeys(name);
+    				     Utility.Screenshot(driver);
+    				     Thread.sleep(500);
+    				     
+    				     emailInput.sendKeys(email);
+    				     Utility.Screenshot(driver);
+    				     Thread.sleep(500);
+    				     
+    				     phoneInput.sendKeys(phone);
+    				     Utility.Screenshot(driver);
+    				     Thread.sleep(500);
+    				     
+    				     Select courseSelect = new Select(courseDropdown);
+    				     courseSelect.selectByVisibleText(course);
+    				     Utility.Screenshot(driver);
+    				     Thread.sleep(500);
+    				     
+    				     Select purposeSelect = new Select(purposeDropdown);
+    				     purposeSelect.selectByVisibleText(purpose);
+    				     Utility.Screenshot(driver);
+    				     Thread.sleep(500);
+    				     
+    				     
+    				     // Optionally, submit the form
+    				     WebElement submit = driver.findElement(By.xpath("(//button[@type='submit'][normalize-space()='Submit'])[2]"));
+    				     ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submit);
+    				     Utility.Screenshot(driver);
+    				     // Wait for the modal to close before proceeding to the next iteration
+    				     Thread.sleep(2000);
+    				    // return driver;
+    				     
+    				    driver.findElement(By.xpath("(//button[@data-dismiss-modal='sa-success-modal'])[1]")).click();
+    				    
+    				 }
+    			}
+    	    }
+
+    
+    	
+    				
+    				
+    		@Test(priority=3)
+    	    public void startAFreeDemo_HomePage() throws InterruptedException, IOException,org.openqa.selenium.WebDriverException 
+    	    {
+    	    	       
+    	    	        WebElement talktous = driver.findElement(By.xpath("(//button[normalize-space()='Talk to Us'])[1]"));
+    	    	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", talktous);          
+    	    	        Utility.Screenshot(driver);
+
+    	    	       
+    	    	        FileInputStream file = new FileInputStream(new File("C:\\Users\\dell\\Desktop\\Home.xlsx"));
+    	    	         try (Workbook workbook = new XSSFWorkbook(file))
+    	    	         {
+    	    				Sheet sheet = workbook.getSheetAt(0);
+
+    	    				 // Loop through each row of data
+    	    				 for (int i = 1; i <= sheet.getLastRowNum(); i++) 
+    	    				 {
+    	    				     Row row = sheet.getRow(i);
+
+    	    				     Cell nameCell = row.getCell(0);
+    	    				     Cell emailCell = row.getCell(1);
+    	    				     Cell phoneCell = row.getCell(2);
+    	    				     Cell courseCell=row.getCell(3);
+    	    				     Cell purposeCell=row.getCell(4);
+
+    	    				     String name = nameCell.getStringCellValue();
+    	    				     String email = emailCell.getStringCellValue();
+    	    				     DataFormatter dataFormatter = new DataFormatter();
+    	    				     String phone = dataFormatter.formatCellValue(phoneCell);
+    	    				     String course = courseCell.getStringCellValue();
+    	    				     String purpose = purposeCell.getStringCellValue();
+
+    	    				     
+    	    				     // Fill in the form in the modal dialog
+    	    				     WebElement nameInput = driver.findElement(By.xpath("(//input[@name='name'])[2]"));
+    	    				     WebElement emailInput = driver.findElement(By.xpath("(//input[@name='email'])[2]"));
+    	    				     Thread.sleep(500);
+    	    				     WebElement phoneInput = driver.findElement(By.xpath("(//input[@name='phone_number'])[2]"));
+    	    				     WebElement courseDropdown = driver.findElement(By.xpath("(//select[@name='course_name'])[2]"));
+    	    				     WebElement purposeDropdown = driver.findElement(By.xpath("(//select[@name='purpose'])[2]"));
+    	    				     
+
+    	    				     nameInput.clear();
+    	    				     emailInput.clear();
+    	    				     phoneInput.clear();
+    	    				     
+    	    				     Utility.Screenshot(driver);
+    	    				     
+    	    				     nameInput.sendKeys(name);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     emailInput.sendKeys(email);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     phoneInput.sendKeys(phone);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     Select courseSelect = new Select(courseDropdown);
+    	    				     courseSelect.selectByVisibleText(course);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     Select purposeSelect = new Select(purposeDropdown);
+    	    				     purposeSelect.selectByVisibleText(purpose);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     // Optionally, submit the form
+    	    				     WebElement submit = driver.findElement(By.xpath("(//button[@type='submit'][normalize-space()='Submit'])[2]"));
+    	    				     ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submit);
+    	    				     Utility.Screenshot(driver);
+    	    				     // Wait for the modal to close before proceeding to the next iteration
+    	    				     Thread.sleep(2000);
+    	    				    // return driver;
+    	    				     
+    	    				    driver.findElement(By.xpath("(//button[@data-dismiss-modal='sa-success-modal'])[1]")).click();
+    	    				    
+    	    				 }
+    	    			}
+    	    	    }
+				
+    				
+    
+    		
+    		
+    		
+    		@Test(priority=4)
+    	    public void dropYourQuery_HomePage() throws InterruptedException, IOException,org.openqa.selenium.WebDriverException 
+    	    {
+    	    	       
+    	    	        WebElement talktous = driver.findElement(By.xpath("(//input[@name='name'])[1]"));
+    	    	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", talktous);          
+    	    	        Utility.Screenshot(driver);
+
+    	    	       
+    	    	        FileInputStream file = new FileInputStream(new File("C:\\Users\\dell\\Desktop\\Home.xlsx"));
+    	    	         try (Workbook workbook = new XSSFWorkbook(file))
+    	    	         {
+    	    				Sheet sheet = workbook.getSheetAt(0);
+
+    	    				 // Loop through each row of data
+    	    				 for (int i = 1; i <= sheet.getLastRowNum(); i++) 
+    	    				 {
+    	    				     Row row = sheet.getRow(i);
+
+    	    				     Cell nameCell = row.getCell(0);
+    	    				     Cell emailCell = row.getCell(1);
+    	    				     Cell phoneCell = row.getCell(2);
+    	    				     Cell courseCell=row.getCell(3);
+    	    				     Cell purposeCell=row.getCell(4);
+    	    				     
+
+    	    				     String name = nameCell.getStringCellValue();
+    	    				     String email = emailCell.getStringCellValue();
+    	    				     DataFormatter dataFormatter = new DataFormatter();
+    	    				     String phone = dataFormatter.formatCellValue(phoneCell);
+    	    				     String course = courseCell.getStringCellValue();
+    	    				     String purpose = purposeCell.getStringCellValue();
+
+    	    				     
+    	    				     // Fill in the form in the modal dialog
+    	    				     WebElement nameInput = driver.findElement(By.xpath("(//input[@name='name'])[1]"));
+    	    				     WebElement emailInput = driver.findElement(By.xpath("(//input[@name='email'])[1]"));
+    	    				     Thread.sleep(300);
+    	    				     WebElement phoneInput = driver.findElement(By.xpath("(//input[@name='phone_number'])[1]"));
+    	    				     WebElement courseDropdown = driver.findElement(By.xpath("(//select[@name='course_name'])[1]"));
+    	    				     WebElement purposeDropdown = driver.findElement(By.xpath("(//select[@name='purpose'])[1]"));
+
+    	    				     nameInput.clear();
+    	    				     emailInput.clear();
+    	    				     phoneInput.clear();
+    	    				     
+    	    				     Utility.Screenshot(driver);
+    	    				     
+    	    				     nameInput.sendKeys(name);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     emailInput.sendKeys(email);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     phoneInput.sendKeys(phone);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     Select courseSelect = new Select(courseDropdown);
+    	    				     courseSelect.selectByVisibleText(course);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     Select purposeSelect = new Select(purposeDropdown);
+    	    				     purposeSelect.selectByVisibleText(purpose);
+    	    				     Utility.Screenshot(driver);
+    	    				     Thread.sleep(500);
+    	    				     
+    	    				     
+    	    				     // Optionally, submit the form
+    	    				     WebElement submit = driver.findElement(By.xpath("(//button[@type='submit'][normalize-space()='Submit'])[1]"));
+    	    				     ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submit);
+    	    				     Utility.Screenshot(driver);
+    	    				     // Wait for the modal to close before proceeding to the next iteration
+    	    				     Thread.sleep(2000);
+    	    				    // return driver;
+    	    				     
+    	    				    driver.findElement(By.xpath("(//button[@data-dismiss-modal='sa-success-modal'])[1]")).click();
+    	    				    
+    	    				 }
+    	    			}
+    	    	    }
+    				
+    		
+    		
+    @Test(priority=5)
+    public void requestACall() throws InterruptedException, IOException,org.openqa.selenium.WebDriverException 
+    {
+       
+        WebElement requestCallButton = driver.findElement(By.xpath("(//span[contains(text(),'Request a callback')])[1]"));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", requestCallButton);          
+        Utility.Screenshot(driver);
+
+        //WebElement requestACall = driver.findElement(By.xpath("//div[@class='query-card-body foe-newqry set-flag-code-query']"));
+
+        FileInputStream file = new FileInputStream(new File("C:\\Users\\dell\\Desktop\\Home.xlsx"));
+        try (Workbook workbook = new XSSFWorkbook(file))
+        {
+			Sheet sheet = workbook.getSheetAt(0);
+
+			 // Loop through each row of data
+			 for (int i = 1; i <= sheet.getLastRowNum(); i++) 
+			 {
+			     Row row = sheet.getRow(i);
+
+			     Cell nameCell = row.getCell(0);
+			     Cell emailCell = row.getCell(1);
+			     Cell phoneCell = row.getCell(2);
+			     Cell courseCell=row.getCell(3);
+			     Cell purposeCell=row.getCell(4);
+
+			     String name = nameCell.getStringCellValue();
+			     String email = emailCell.getStringCellValue();
+			     DataFormatter dataFormatter = new DataFormatter();
+			     String phone = dataFormatter.formatCellValue(phoneCell);
+			     String course = courseCell.getStringCellValue();
+			     String purpose = purposeCell.getStringCellValue();
+
+			     
+			     // Fill in the form in the modal dialog
+			     WebElement nameInput = driver.findElement(By.xpath("(//input[@name='name'])[2]"));
+			     WebElement emailInput = driver.findElement(By.xpath("(//input[@name='email'])[2]"));
+			     Thread.sleep(500);
+			     WebElement phoneInput = driver.findElement(By.xpath("(//input[@name='phone_number'])[2]"));
+			     WebElement courseDropdown = driver.findElement(By.xpath("(//select[@name='course_name'])[2]"));
+			     WebElement purposeDropdown = driver.findElement(By.xpath("(//select[@name='purpose'])[2]"));
+			     
+
+			     nameInput.clear();
+			     emailInput.clear();
+			     phoneInput.clear();
+			     
+			     Utility.Screenshot(driver);
+			     
+			     nameInput.sendKeys(name);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     emailInput.sendKeys(email);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     phoneInput.sendKeys(phone);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     Select courseSelect = new Select(courseDropdown);
+			     courseSelect.selectByVisibleText(course);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     Select purposeSelect = new Select(purposeDropdown);
+			     purposeSelect.selectByVisibleText(purpose);
+			     Utility.Screenshot(driver);
+			     Thread.sleep(500);
+			     
+			     
+			     // Optionally, submit the form
+			     WebElement submit = driver.findElement(By.xpath("(//button[@type='submit'][normalize-space()='Submit'])[2]"));
+			     ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submit);
+			     Utility.Screenshot(driver);
+			     // Wait for the modal to close before proceeding to the next iteration
+			     Thread.sleep(2000);
+			    // return driver;
+			     
+			    driver.findElement(By.xpath("(//button[@data-dismiss-modal='sa-success-modal'])[1]")).click();
+			    
+			 }
+		}
+   }
+
+
+    
+    
+    @AfterClass
+    public void tearDown()
+    {
+        // Close the browser
+        if (driver != null)
+        {
+            driver.quit();
+        }
+    }
+    
+    
+    
+}
