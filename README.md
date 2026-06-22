@@ -1,5 +1,14 @@
-# webapplication-testing
-Web Application for Staragile page 
+Build a reusable and scalable Selenium automation framework to validate lead capture forms across the StarAgile website using data-driven testing techniques, reducing manual effort and improving testing accuracy.
 
-Created a testcases separately for all the pages and as it is company data, currently uploading only one of the pages 
-Here, I created a testcases where it fills the forms automatically, reading the data from an excel sheet
+Skills Demonstrated
+Selenium WebDriver
+Java
+TestNG
+Apache POI
+Data-Driven Testing
+Maven
+Functional Testing
+Regression Testing
+Automation Framework Design
+Screenshot Reporting
+Excel Integration
